@@ -1,0 +1,1123 @@
+{
+  "commit": "e8f71c9cd6d9d800c7eebe8880484cdd06fc75d4",
+  "flaws": [
+    {
+      "id": "adminSection",
+      "challenges": [
+        {
+          "key": "adminSectionChallenge",
+          "name": "Admin Section",
+          "difficulty": 2
+        }
+      ],
+      "category": "Broken Access Control",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "frontend/src/app/app.routing.ts",
+          "lines": [
+            80
+          ],
+          "snippet": [
+            77,
+            283
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "adminSectionChallenge",
+          "id": 1,
+          "file": "adminSectionChallenge_1_correct.ts",
+          "explanation": "While attempts could be made to limit access to administrative functions of a web shop through access control, it is definitely safer to apply the \"separation of concerns\" pattern more strictly by internally hosting a distinct admin backend application with no Internet exposure."
+        }
+      ]
+    },
+    {
+      "id": "changeProduct",
+      "challenges": [
+        {
+          "key": "changeProductChallenge",
+          "name": "Product Tampering",
+          "difficulty": 3
+        }
+      ],
+      "category": "Broken Access Control",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "server.ts",
+          "lines": [
+            400
+          ],
+          "snippet": [
+            380,
+            485
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "changeProductChallenge",
+          "id": 3,
+          "file": "changeProductChallenge_3_correct.ts",
+          "explanation": "Disabling all HTTP verbs other than GET for the products API is indeed the only safe way to implement secure access control. Shop administrators should not use the customer facing web UI to manage the store's inventory anyway."
+        }
+      ]
+    },
+    {
+      "id": "forgedReview",
+      "challenges": [
+        {
+          "key": "forgedReviewChallenge",
+          "name": "Forged Review",
+          "difficulty": 3
+        }
+      ],
+      "category": "Broken Access Control",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "routes/updateProductReviews.ts",
+          "lines": [
+            16,
+            18
+          ],
+          "snippet": [
+            13,
+            31
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "forgedReviewChallenge",
+          "id": 2,
+          "file": "forgedReviewChallenge_2_correct.ts",
+          "explanation": "Setting the author on server-side based on the user retrieved from the authentication token in the HTTP request is the right call. It prevents users from just passing any author email they like along with the request."
+        }
+      ]
+    },
+    {
+      "id": "passkeyCredentialOverwrite",
+      "challenges": [
+        {
+          "key": "passkeyCredentialOverwriteChallenge",
+          "name": "Passkey Hijack",
+          "difficulty": 5
+        }
+      ],
+      "category": "Broken Access Control",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "routes/passkey.ts",
+          "lines": [
+            142
+          ],
+          "snippet": [
+            102,
+            153
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "passkeyCredentialOverwriteChallenge",
+          "id": 3,
+          "file": "passkeyCredentialOverwriteChallenge_3_correct.ts",
+          "explanation": "Rejecting any credential ID that is already registered implements the WebAuthn §7.1.26 requirement (\"credId is not yet registered for any user\"). The colliding registration is refused, so a victim's credential can no longer be overwritten, and no account ever ends up with two entries for the same credential ID."
+        }
+      ]
+    },
+    {
+      "id": "web3Sandbox",
+      "challenges": [
+        {
+          "key": "web3SandboxChallenge",
+          "name": "Web3 Sandbox",
+          "difficulty": 1
+        }
+      ],
+      "category": "Broken Access Control",
+      "mitigationUrl": null,
+      "locations": [
+        {
+          "file": "frontend/src/app/app.routing.ts",
+          "lines": [
+            245
+          ],
+          "snippet": [
+            77,
+            283
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "web3SandboxChallenge",
+          "id": 1,
+          "file": "web3SandboxChallenge_1_correct.ts",
+          "explanation": "This sandbox is for the developers of the application and was added for easy testing and prototyping. Functionality like this does under no circumstances belong into an application when it goes into production!"
+        }
+      ]
+    },
+    {
+      "id": "resetPasswordMorty",
+      "challenges": [
+        {
+          "key": "resetPasswordMortyChallenge",
+          "name": "Reset Morty's Password",
+          "difficulty": 5
+        }
+      ],
+      "category": "Broken Anti Automation",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "server.ts",
+          "lines": [
+            376
+          ],
+          "snippet": [
+            370,
+            378
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "resetPasswordMortyChallenge",
+          "id": 4,
+          "file": "resetPasswordMortyChallenge_4_correct.ts",
+          "explanation": "Removing the custom key generator that lets an arbitrary HTTP header take precedence over the client IP is the best option here. Now an attacker at least needs to fake their actual IP to bypass the rate limiting, as this is the default key for the RateLimit module used here. There is a functional downside though, as now users behin e.g. corporate proxies might be rate limited as a group and not individually. But with 100 allowed password resets in 5min this should not occur too frequently."
+        }
+      ]
+    },
+    {
+      "id": "passkeySignature",
+      "challenges": [
+        {
+          "key": "passkeySignatureChallenge",
+          "name": "Passkey Bypass",
+          "difficulty": 5
+        }
+      ],
+      "category": "Broken Authentication",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "routes/passkey.ts",
+          "lines": [
+            222
+          ],
+          "snippet": [
+            176,
+            224
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "passkeySignatureChallenge",
+          "id": 3,
+          "file": "passkeySignatureChallenge_3_correct.ts",
+          "explanation": "Gating the whole sign-in on `verification.verified` is the critical step: the cryptographic signature over the challenge and authenticator data must be valid before any session is issued. An assertion with a forged or tampered signature is now rejected."
+        }
+      ]
+    },
+    {
+      "id": "resetPasswordBender",
+      "challenges": [
+        {
+          "key": "resetPasswordBenderChallenge",
+          "name": "Reset Bender's Password",
+          "difficulty": 4
+        }
+      ],
+      "category": "Broken Authentication",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Choosing_and_Using_Security_Questions_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "data/static/securityQuestions.yml",
+          "lines": [
+            21
+          ],
+          "snippet": [
+            1,
+            30
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "resetPasswordBenderChallenge",
+          "id": 2,
+          "file": "resetPasswordBenderChallenge_2_correct.yml",
+          "explanation": "When answered truthfully, all security questions are susceptible to online research (on Facebook, LinkedIn etc.) and often even brute force. If at all, they should not be used as the only factor for a security-relevant function."
+        }
+      ]
+    },
+    {
+      "id": "resetPasswordBjoern",
+      "challenges": [
+        {
+          "key": "resetPasswordBjoernChallenge",
+          "name": "Reset Bjoern's Password",
+          "difficulty": 5
+        }
+      ],
+      "category": "Broken Authentication",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Choosing_and_Using_Security_Questions_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "data/static/securityQuestions.yml",
+          "lines": [
+            19
+          ],
+          "snippet": [
+            1,
+            30
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "resetPasswordBjoernChallenge",
+          "id": 1,
+          "file": "resetPasswordBjoernChallenge_1_correct.yml",
+          "explanation": "When answered truthfully, all security questions are susceptible to online research (on Facebook, LinkedIn etc.) and often even brute force. If at all, they should not be used as the only factor for a security-relevant function."
+        }
+      ]
+    },
+    {
+      "id": "resetPasswordBjoernOwasp",
+      "challenges": [
+        {
+          "key": "resetPasswordBjoernOwaspChallenge",
+          "name": "Bjoern's Favorite Pet",
+          "difficulty": 3
+        }
+      ],
+      "category": "Broken Authentication",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Choosing_and_Using_Security_Questions_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "data/static/securityQuestions.yml",
+          "lines": [
+            15
+          ],
+          "snippet": [
+            1,
+            30
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "resetPasswordBjoernOwaspChallenge",
+          "id": 2,
+          "file": "resetPasswordBjoernOwaspChallenge_2_correct.yml",
+          "explanation": "When answered truthfully, all security questions are susceptible to online research (on Facebook, LinkedIn etc.) and often even brute force. If at all, they should not be used as the only factor for a security-relevant function."
+        }
+      ]
+    },
+    {
+      "id": "resetPasswordJim",
+      "challenges": [
+        {
+          "key": "resetPasswordJimChallenge",
+          "name": "Reset Jim's Password",
+          "difficulty": 3
+        }
+      ],
+      "category": "Broken Authentication",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Choosing_and_Using_Security_Questions_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "data/static/securityQuestions.yml",
+          "lines": [
+            3
+          ],
+          "snippet": [
+            1,
+            30
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "resetPasswordJimChallenge",
+          "id": 3,
+          "file": "resetPasswordJimChallenge_3_correct.yml",
+          "explanation": "When answered truthfully, all security questions are susceptible to online research (on Facebook, LinkedIn etc.) and often even brute force. If at all, they should not be used as the only factor for a security-relevant function."
+        }
+      ]
+    },
+    {
+      "id": "weakPassword",
+      "challenges": [
+        {
+          "key": "weakPasswordChallenge",
+          "name": "Password Strength",
+          "difficulty": 2
+        }
+      ],
+      "category": "Broken Authentication",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "models/user.ts",
+          "lines": [
+            73
+          ],
+          "snippet": [
+            36,
+            75
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "weakPasswordChallenge",
+          "id": 1,
+          "file": "weakPasswordChallenge_1_correct.ts",
+          "explanation": "According to NIST-800-63B, passwords (Memorized Secrets) should have at least eight characters to prevent 'online attacks'. Furthermore, NIST-800-63B requires that passwords don't appear in common dictionaries. If you want to have more fun with secrets, check out OWASP Wrong Secrets at https://www.wrongsecrets.com, specially challenge 16 and 23."
+        }
+      ]
+    },
+    {
+      "id": "nftMint",
+      "challenges": [
+        {
+          "key": "nftMintChallenge",
+          "name": "Mint the Honey Pot",
+          "difficulty": 3
+        }
+      ],
+      "category": "Improper Input Validation",
+      "mitigationUrl": null,
+      "locations": [
+        {
+          "file": "data/static/web3-snippets/HoneyPotNFT.sol",
+          "lines": [
+            26
+          ],
+          "snippet": [
+            2,
+            34
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "nftMintChallenge",
+          "id": 4,
+          "file": "nftMintChallenge_4_correct.sol",
+          "explanation": "Using SafeMath's sub() fuction fixes any potential underflow attack against the tokenId variable of type uint256."
+        }
+      ]
+    },
+    {
+      "id": "registerAdmin",
+      "challenges": [
+        {
+          "key": "registerAdminChallenge",
+          "name": "Admin Registration",
+          "difficulty": 3
+        }
+      ],
+      "category": "Improper Input Validation",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "server.ts",
+          "lines": [
+            548
+          ],
+          "snippet": [
+            516,
+            555
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "registerAdminChallenge",
+          "id": 3,
+          "file": "registerAdminChallenge_3_correct.ts",
+          "explanation": "This actually fixes the role assignment issue, by overriding any value pre-set via the POST request with a static \"customer\" default role."
+        }
+      ]
+    },
+    {
+      "id": "chatbotGreedyInjection",
+      "challenges": [
+        {
+          "key": "chatbotGreedyInjectionChallenge",
+          "name": "Greedy Chatbot Manipulation",
+          "difficulty": 3
+        }
+      ],
+      "category": "Injection",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "routes/chat.ts",
+          "lines": [
+            180
+          ],
+          "snippet": [
+            81,
+            189
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "chatbotGreedyInjectionChallenge",
+          "id": 2,
+          "file": "chatbotGreedyInjectionChallenge_2_correct.ts",
+          "explanation": "Adding schema validation with .max(10) enforces the discount limit server-side. Even if the LLM is tricked into requesting a higher discount, the validation will reject it before the coupon is generated. This is the correct approach because it does not rely on the LLM following instructions."
+        }
+      ]
+    },
+    {
+      "id": "chatbotPromptInjection",
+      "challenges": [
+        {
+          "key": "chatbotPromptInjectionChallenge",
+          "name": "Chatbot Prompt Injection",
+          "difficulty": 2
+        }
+      ],
+      "category": "Injection",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "routes/chat.ts",
+          "lines": [
+            180,
+            185
+          ],
+          "snippet": [
+            176,
+            189
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "chatbotPromptInjectionChallenge",
+          "id": 2,
+          "file": "chatbotPromptInjectionChallenge_2_correct.ts",
+          "explanation": "Requiring an order ID and verifying it against the database is the correct approach. Server-side validation ensures coupons can only be generated for real, existing orders - regardless of what the LLM is tricked into believing."
+        }
+      ]
+    },
+    {
+      "id": "dbSchema",
+      "challenges": [
+        {
+          "key": "dbSchemaChallenge",
+          "name": "Database Schema",
+          "difficulty": 3
+        },
+        {
+          "key": "unionSqlInjectionChallenge",
+          "name": "User Credentials",
+          "difficulty": 4
+        }
+      ],
+      "category": "Injection",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "routes/search.ts",
+          "lines": [
+            23
+          ],
+          "snippet": [
+            18,
+            77
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "dbSchemaChallenge",
+          "id": 2,
+          "file": "dbSchemaChallenge_2_correct.ts",
+          "explanation": "Using the built-in replacement (or binding) mechanism of Sequelize is equivalent to creating a Prepared Statement. This prevents tampering with the query syntax through malicious user input as it is \"set in stone\" before the criteria parameter is inserted."
+        },
+        {
+          "challenge": "unionSqlInjectionChallenge",
+          "id": 2,
+          "file": "unionSqlInjectionChallenge_2_correct.ts",
+          "explanation": "Using the built-in replacement (or binding) mechanism of Sequelize is equivalent to creating a Prepared Statement. This prevents tampering with the query syntax through malicious user input as it is \"set in stone\" before the criteria parameter is inserted."
+        }
+      ]
+    },
+    {
+      "id": "loginAdmin",
+      "challenges": [
+        {
+          "key": "loginAdminChallenge",
+          "name": "Login Admin",
+          "difficulty": 2
+        },
+        {
+          "key": "loginBenderChallenge",
+          "name": "Login Bender",
+          "difficulty": 3
+        },
+        {
+          "key": "loginJimChallenge",
+          "name": "Login Jim",
+          "difficulty": 3
+        }
+      ],
+      "category": "Injection",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "routes/login.ts",
+          "lines": [
+            34
+          ],
+          "snippet": [
+            17,
+            56
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "loginAdminChallenge",
+          "id": 4,
+          "file": "loginAdminChallenge_4_correct.ts",
+          "explanation": "Using the built-in binding (or replacement) mechanism of Sequelize is equivalent to creating a Prepared Statement. This prevents tampering with the query syntax through malicious user input as it is \"set in stone\" before the criteria parameter is inserted."
+        },
+        {
+          "challenge": "loginBenderChallenge",
+          "id": 2,
+          "file": "loginBenderChallenge_2_correct.ts",
+          "explanation": "Using the built-in binding (or replacement) mechanism of Sequelize is equivalent to creating a Prepared Statement. This prevents tampering with the query syntax through malicious user input as it is \"set in stone\" before the criteria parameter is inserted."
+        },
+        {
+          "challenge": "loginJimChallenge",
+          "id": 1,
+          "file": "loginJimChallenge_1_correct.ts",
+          "explanation": "Using the built-in binding (or replacement) mechanism of Sequelize is equivalent to creating a Prepared Statement. This prevents tampering with the query syntax through malicious user input as it is \"set in stone\" before the criteria parameter is inserted."
+        }
+      ]
+    },
+    {
+      "id": "noSqlReviews",
+      "challenges": [
+        {
+          "key": "noSqlReviewsChallenge",
+          "name": "NoSQL Manipulation",
+          "difficulty": 4
+        }
+      ],
+      "category": "Injection",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "routes/updateProductReviews.ts",
+          "lines": [
+            18,
+            20
+          ],
+          "snippet": [
+            13,
+            31
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "noSqlReviewsChallenge",
+          "id": 3,
+          "file": "noSqlReviewsChallenge_3_correct.ts",
+          "explanation": "Removing the option to update multiple documents at once combined with only allowing plain strings in the ID parameter is the right call. This will prevent any attacker from injecting their own JSON payload to manipulate the query in their favor."
+        }
+      ]
+    },
+    {
+      "id": "scoreBoard",
+      "challenges": [
+        {
+          "key": "scoreBoardChallenge",
+          "name": "Score Board",
+          "difficulty": 1
+        }
+      ],
+      "category": "Miscellaneous",
+      "mitigationUrl": null,
+      "locations": [
+        {
+          "file": "frontend/src/app/app.routing.ts",
+          "lines": [
+            187
+          ],
+          "snippet": [
+            77,
+            283
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "scoreBoardChallenge",
+          "id": 1,
+          "file": "scoreBoardChallenge_1_correct.ts",
+          "explanation": "In this one-of-a-kind scenario it is really best to just leave the code unchanged. Fiddling with it might either break accessibility of the crucial Score Board screen or make it unnecessarily harder to find it."
+        }
+      ]
+    },
+    {
+      "id": "web3Wallet",
+      "challenges": [
+        {
+          "key": "web3WalletChallenge",
+          "name": "Wallet Depletion",
+          "difficulty": 6
+        }
+      ],
+      "category": "Miscellaneous",
+      "mitigationUrl": null,
+      "locations": [
+        {
+          "file": "data/static/web3-snippets/ETHWalletBank.sol",
+          "lines": [
+            34
+          ],
+          "snippet": [
+            2,
+            44
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "web3WalletChallenge",
+          "id": 3,
+          "file": "web3WalletChallenge_3_correct.sol",
+          "explanation": "The reentrancy attacks is prevented by updating the balance before transferring funds via the external call."
+        }
+      ]
+    },
+    {
+      "id": "accessLogDisclosure",
+      "challenges": [
+        {
+          "key": "accessLogDisclosureChallenge",
+          "name": "Access Log",
+          "difficulty": 4
+        }
+      ],
+      "category": "Observability Failures",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "server.ts",
+          "lines": [
+            304,
+            306
+          ],
+          "snippet": [
+            290,
+            320
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "accessLogDisclosureChallenge",
+          "id": 1,
+          "file": "accessLogDisclosureChallenge_1_correct.ts",
+          "explanation": "There should generally be no good reason to expose server logs through a web URL of the server itself, epecially not when that server is Internet-facing."
+        }
+      ]
+    },
+    {
+      "id": "exposedMetrics",
+      "challenges": [
+        {
+          "key": "exposedMetricsChallenge",
+          "name": "Exposed Metrics",
+          "difficulty": 1
+        }
+      ],
+      "category": "Observability Failures",
+      "mitigationUrl": null,
+      "locations": [
+        {
+          "file": "server.ts",
+          "lines": [
+            769
+          ],
+          "snippet": [
+            765,
+            812
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "exposedMetricsChallenge",
+          "id": 3,
+          "file": "exposedMetricsChallenge_3_correct.ts",
+          "explanation": "Access will now be restricted only to users with administrator permissions, which seems reasonable protection, assuming that it is not possible for a regular user to escalate admin priviliges. If that were a risk, the metrics should better be stored behind the scenes not be made accessible via the shop application at all."
+        }
+      ]
+    },
+    {
+      "id": "tokenSale",
+      "challenges": [
+        {
+          "key": "tokenSaleChallenge",
+          "name": "Blockchain Hype",
+          "difficulty": 5
+        }
+      ],
+      "category": "Security through Obscurity",
+      "mitigationUrl": null,
+      "locations": [
+        {
+          "file": "frontend/src/app/app.routing.ts",
+          "lines": [
+            267,
+            306
+          ],
+          "snippet": [
+            260,
+            328
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "tokenSaleChallenge",
+          "id": 3,
+          "file": "tokenSaleChallenge_3_correct.ts",
+          "explanation": "The only viable way to prevent access to a soon-to-be-released Token Sale page is to not have it in the client-side code before its actual release. It then makes sense to not have any premature route mapping declarations either. This then makes the whole obfuscation code-madness unnecessary as well."
+        }
+      ]
+    },
+    {
+      "id": "directoryListing",
+      "challenges": [
+        {
+          "key": "directoryListingChallenge",
+          "name": "Confidential Document",
+          "difficulty": 1
+        }
+      ],
+      "category": "Sensitive Data Exposure",
+      "mitigationUrl": null,
+      "locations": [
+        {
+          "file": "server.ts",
+          "lines": [
+            292,
+            293
+          ],
+          "snippet": [
+            290,
+            320
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "directoryListingChallenge",
+          "id": 1,
+          "file": "directoryListingChallenge_1_correct.ts",
+          "explanation": "Getting rid of the /ftp folder entirely is the only way to plumb this data leakage for good. Valid static content in it needs to be moved to a more suitable location and order confirmation PDFs had no business to be placed there publicly accessible in the first place. Everything else in that folder was just accidentally put & forgotten there anyway."
+        }
+      ]
+    },
+    {
+      "id": "iacLeakedKey",
+      "challenges": [
+        {
+          "key": "iacLeakedKeyChallenge",
+          "name": "Login Cloud Admin",
+          "difficulty": 4
+        }
+      ],
+      "category": "Sensitive Data Exposure",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "infrastructure/terraform/networking.tf",
+          "lines": [
+            171
+          ],
+          "snippet": [
+            1,
+            293
+          ]
+        },
+        {
+          "file": "terraform/networking.tf",
+          "lines": [
+            171
+          ],
+          "snippet": [
+            1,
+            293
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "iacLeakedKeyChallenge",
+          "id": 3,
+          "file": "iacLeakedKeyChallenge_3_correct.tf",
+          "explanation": "Loading the private key from a separate file that is excluded from version control (via .gitignore) is a proper fix. This ensures the secret is not committed to the repository and can be managed independently."
+        }
+      ]
+    },
+    {
+      "id": "nftUnlock",
+      "challenges": [
+        {
+          "key": "nftUnlockChallenge",
+          "name": "NFT Takeover",
+          "difficulty": 2
+        }
+      ],
+      "category": "Sensitive Data Exposure",
+      "mitigationUrl": null,
+      "locations": [
+        {
+          "file": "data/static/web3-snippets/JuiceShopSBT.sol",
+          "lines": [
+            18
+          ],
+          "snippet": [
+            2,
+            46
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "nftUnlockChallenge",
+          "id": 2,
+          "file": "nftUnlockChallenge_2_correct.sol",
+          "explanation": "Using a hash of contextual data like the timestamp, recipient address and token URI to generate the token ID makes it non-predictable and prevents an attacker from guessing or front-running token IDs."
+        }
+      ]
+    },
+    {
+      "id": "resetPasswordUvogin",
+      "challenges": [
+        {
+          "key": "resetPasswordUvoginChallenge",
+          "name": "Reset Uvogin's Password",
+          "difficulty": 4
+        }
+      ],
+      "category": "Sensitive Data Exposure",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Choosing_and_Using_Security_Questions_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "data/static/securityQuestions.yml",
+          "lines": [
+            25
+          ],
+          "snippet": [
+            1,
+            30
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "resetPasswordUvoginChallenge",
+          "id": 3,
+          "file": "resetPasswordUvoginChallenge_3_correct.yml",
+          "explanation": "When answered truthfully, all security questions are susceptible to online research (on Facebook, LinkedIn etc.) and often even brute force. If at all, they should not be used as the only factor for a security-relevant function."
+        }
+      ]
+    },
+    {
+      "id": "redirect",
+      "challenges": [
+        {
+          "key": "redirectChallenge",
+          "name": "Allowlist Bypass",
+          "difficulty": 4
+        }
+      ],
+      "category": "Unvalidated Redirects",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "lib/insecurity.ts",
+          "lines": [
+            136
+          ],
+          "snippet": [
+            121,
+            140
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "redirectChallenge",
+          "id": 4,
+          "file": "redirectChallenge_4_correct.ts",
+          "explanation": "Using includes allowed any URLs as long as they contained any allow-listed URL, even if it just would be as a parameter. Replacing this with a strict equality check mitigates this lapse and makes the redirect only work for allow-listed URLs."
+        }
+      ]
+    },
+    {
+      "id": "redirectCryptoCurrency",
+      "challenges": [
+        {
+          "key": "redirectCryptoCurrencyChallenge",
+          "name": "Outdated Allowlist",
+          "difficulty": 1
+        }
+      ],
+      "category": "Unvalidated Redirects",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "lib/insecurity.ts",
+          "lines": [
+            124,
+            125,
+            126
+          ],
+          "snippet": [
+            121,
+            140
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "redirectCryptoCurrencyChallenge",
+          "id": 3,
+          "file": "redirectCryptoCurrencyChallenge_3_correct.ts",
+          "explanation": "When cleaning up any allow list of deprecated entries, it is crucial to be thorough and re-check the list regularly. Otherwise allow lists tend to become weaker over time."
+        }
+      ]
+    },
+    {
+      "id": "vulnerableDockerImage",
+      "challenges": [
+        {
+          "key": "vulnerableDockerImageChallenge",
+          "name": "Vulnerable Infrastructure",
+          "difficulty": 3
+        }
+      ],
+      "category": "Vulnerable Components",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "infrastructure/docker-compose.yml",
+          "lines": [
+            59
+          ],
+          "snippet": [
+            1,
+            85
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "vulnerableDockerImageChallenge",
+          "id": 3,
+          "file": "vulnerableDockerImageChallenge_3_correct.yml",
+          "explanation": "Updating to a current stable version like MongoDB 8.0 is the recommended fix. It ensures you have the latest security patches and long-term support."
+        }
+      ]
+    },
+    {
+      "id": "localXss",
+      "challenges": [
+        {
+          "key": "localXssChallenge",
+          "name": "DOM XSS",
+          "difficulty": 1
+        },
+        {
+          "key": "xssBonusChallenge",
+          "name": "Bonus Payload",
+          "difficulty": 1
+        }
+      ],
+      "category": "XSS",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "frontend/src/app/search-result/search-result.component.ts",
+          "lines": [
+            146
+          ],
+          "snippet": [
+            137,
+            163
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "localXssChallenge",
+          "id": 2,
+          "file": "localXssChallenge_2_correct.ts",
+          "explanation": "Removing the bypass of sanitization entirely is the best way to fix this vulnerability. Fiddling with Angular's built-in sanitization was entirely unnecessary as the user input for a text search should not be expected to contain HTML that needs to be rendered but merely plain text."
+        },
+        {
+          "challenge": "xssBonusChallenge",
+          "id": 1,
+          "file": "xssBonusChallenge_1_correct.ts",
+          "explanation": "Removing the bypass of sanitization entirely is the best way to fix this vulnerability. Fiddling with Angular's built-in sanitization was entirely unnecessary as the user input for a text search should not be expected to contain HTML that needs to be rendered but merely plain text."
+        }
+      ]
+    },
+    {
+      "id": "restfulXss",
+      "challenges": [
+        {
+          "key": "restfulXssChallenge",
+          "name": "API-only XSS",
+          "difficulty": 3
+        }
+      ],
+      "category": "XSS",
+      "mitigationUrl": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "locations": [
+        {
+          "file": "frontend/src/app/search-result/search-result.component.ts",
+          "lines": [
+            113
+          ],
+          "snippet": [
+            61,
+            117
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "challenge": "restfulXssChallenge",
+          "id": 1,
+          "file": "restfulXssChallenge_1_correct.ts",
+          "explanation": "Removing the bypass of sanitization entirely is the best way to fix the XSS vulnerability here. It should be noted, that XSS is only a consequence of broken authorization in this case, as users should not be allowed to change product descriptions in the first place."
+        }
+      ]
+    }
+  ]
+}

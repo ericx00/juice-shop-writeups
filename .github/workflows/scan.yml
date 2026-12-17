@@ -1,0 +1,173 @@
+name: Scan Juice Shop
+
+# Runs four free scanners on the OWASP Juice Shop source, an app built to be vulnerable for training,
+# and scores them against the lines Juice Shop marks as vulnerable in its own code. Commits
+# data/truth.json and data/results.json; the push redeploys the site. Nothing is run or attacked:
+# the scanners only read the source.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 4 2 * *' # monthly
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+env:
+  JUICE_SHOP_REPO: juice-shop/juice-shop
+  # The Juice Shop commit under test. Results name it, so a change here is a new experiment.
+  JUICE_SHOP_COMMIT: e8f71c9cd6d9d800c7eebe8880484cdd06fc75d4
+  SEMGREP_VERSION: 1.189.0
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.JUICE_SHOP_REPO }}
+          ref: ${{ env.JUICE_SHOP_COMMIT }}
+          path: target
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install "semgrep==$SEMGREP_VERSION"
+      - name: Scan
+        working-directory: target
+        run: |
+          mkdir -p ../reports
+          semgrep scan --metrics=off --sarif --output ../reports/semgrep.sarif \
+            --config p/default --config p/security-audit --config p/nodejs --config p/typescript \
+            --config p/secrets --config p/terraform .
+          semgrep --version > ../reports/semgrep.version.txt
+      - uses: actions/upload-artifact@v5
+        with:
+          name: report-semgrep
+          path: reports/
+
+  codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.JUICE_SHOP_REPO }}
+          ref: ${{ env.JUICE_SHOP_COMMIT }}
+          path: target
+      - id: init
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+          source-root: target
+      - uses: github/codeql-action/analyze@v4
+        with:
+          output: codeql-out
+          upload: never
+          category: juice-shop
+      - name: Collect
+        run: |
+          mkdir -p reports
+          cp "$(ls codeql-out/*.sarif | head -1)" reports/codeql.sarif
+          "${{ steps.init.outputs.codeql-path }}" version --format=terse > reports/codeql.version.txt
+      - uses: actions/upload-artifact@v5
+        with:
+          name: report-codeql
+          path: reports/
+
+  bearer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.JUICE_SHOP_REPO }}
+          ref: ${{ env.JUICE_SHOP_COMMIT }}
+          path: target
+      - name: Scan
+        run: |
+          mkdir -p reports && chmod 777 reports
+          docker pull -q bearer/bearer:latest
+          # Bearer exits with status 1 when it finds anything, so only a missing report is a failure.
+          docker run --rm -v "$PWD/target:/src:ro" -v "$PWD/reports:/out" bearer/bearer:latest \
+            scan /src --format json --output /out/bearer.bearer.json --quiet --exit-code 0 || true
+          test -s reports/bearer.bearer.json
+          docker run --rm bearer/bearer:latest version | head -1 > reports/bearer.version.txt
+      - uses: actions/upload-artifact@v5
+        with:
+          name: report-bearer
+          path: reports/
+
+  trivy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.JUICE_SHOP_REPO }}
+          ref: ${{ env.JUICE_SHOP_COMMIT }}
+          path: target
+      - name: Scan
+        run: |
+          mkdir -p reports && chmod 777 reports
+          docker pull -q aquasec/trivy:latest
+          docker run --rm -v "$PWD/target:/src:ro" -v "$PWD/reports:/out" aquasec/trivy:latest \
+            fs --scanners misconfig,secret --format sarif --output /out/trivy.sarif --exit-code 0 /src
+          test -s reports/trivy.sarif
+          docker run --rm aquasec/trivy:latest --version | head -1 > reports/trivy.version.txt
+      - uses: actions/upload-artifact@v5
+        with:
+          name: report-trivy
+          path: reports/
+
+  score:
+    needs: [semgrep, codeql, bearer, trivy]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.JUICE_SHOP_REPO }}
+          ref: ${{ env.JUICE_SHOP_COMMIT }}
+          path: target
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: report-*
+          path: reports
+          merge-multiple: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Score
+        run: |
+          ls -la reports
+          node scripts/truth.ts --source target --out data/truth.json --commit "$JUICE_SHOP_COMMIT"
+          node scripts/score.ts --truth data/truth.json --reports reports --out data/results.json
+      - run: npm test
+      - run: npm run typecheck
+      - uses: actions/upload-artifact@v5
+        with:
+          name: all-reports
+          path: reports/
+      - name: Commit the results
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/truth.json data/results.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "Update Juice Shop scan results"
+            git push
+          fi

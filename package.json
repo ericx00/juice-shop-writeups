@@ -1,0 +1,33 @@
+{
+  "name": "juice-shop-writeups",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Which flaws in OWASP Juice Shop free scanners find, scored against the lines Juice Shop marks as vulnerable, with the official fix for each.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "truth": "node scripts/truth.ts",
+    "score": "node scripts/score.ts"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

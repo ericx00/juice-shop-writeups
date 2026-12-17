@@ -1,0 +1,6 @@
+export const SITE_NAME = 'Juice Shop Write-ups'
+export const REPO_URL = 'https://github.com/ericx00/juice-shop-writeups'
+export const JUICE_SHOP_URL = 'https://owasp.org/www-project-juice-shop/'
+export const JUICE_SHOP_REPO = 'https://github.com/juice-shop/juice-shop'
+export const SWARM_URL = 'https://security-swarm.vercel.app'
+export const SWARM_REPO = 'https://github.com/ericx00/security-swarm'
