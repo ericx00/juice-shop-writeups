@@ -1,1 +1,155 @@
-{ "status": "pending" }
+{
+  "status": "ready",
+  "generatedAt": "2026-12-17T15:45:31.435Z",
+  "juiceShop": {
+    "repo": "https://github.com/juice-shop/juice-shop",
+    "commit": "e8f71c9cd6d9d800c7eebe8880484cdd06fc75d4",
+    "flaws": 33,
+    "challenges": 37
+  },
+  "tools": [
+    {
+      "id": "semgrep",
+      "name": "Semgrep CE",
+      "file": "semgrep.sarif",
+      "about": "Pattern and dataflow rules over the source code.",
+      "url": "https://github.com/semgrep/semgrep",
+      "licence": "LGPL-2.1 engine; Semgrep Rules License for the rules",
+      "ruleset": "p/default, p/security-audit, p/nodejs, p/typescript, p/secrets and p/terraform",
+      "version": "1.189.0",
+      "status": "ok",
+      "reason": "",
+      "tool": "semgrep",
+      "findings": 73,
+      "onMarked": 5,
+      "caught": 4
+    },
+    {
+      "id": "codeql",
+      "name": "CodeQL",
+      "file": "codeql.sarif",
+      "about": "Taint tracking over a database of the JavaScript and TypeScript code.",
+      "url": "https://codeql.github.com",
+      "licence": "Free for open-source code and research",
+      "ruleset": "javascript-security-extended",
+      "version": "2.27.7",
+      "status": "ok",
+      "reason": "",
+      "tool": "codeql",
+      "findings": 93,
+      "onMarked": 9,
+      "caught": 7
+    },
+    {
+      "id": "bearer",
+      "name": "Bearer CLI",
+      "file": "bearer.bearer.json",
+      "about": "Rules focused on data security and the OWASP Top 10.",
+      "url": "https://github.com/bearer/bearer",
+      "licence": "Elastic License 2.0",
+      "ruleset": "default rules",
+      "version": "bearer version 2.1.3, build 668f5df05042088125d83d197252b5a8e78422df",
+      "status": "ok",
+      "reason": "",
+      "tool": "bearer",
+      "findings": 405,
+      "onMarked": 7,
+      "caught": 5
+    },
+    {
+      "id": "trivy",
+      "name": "Trivy",
+      "file": "trivy.sarif",
+      "about": "Checks configuration files such as Terraform and Docker Compose, and looks for secrets.",
+      "url": "https://github.com/aquasecurity/trivy",
+      "licence": "Apache-2.0",
+      "ruleset": "misconfiguration and secret scanners",
+      "version": "Version: 0.77.0",
+      "status": "ok",
+      "reason": "",
+      "tool": "trivy",
+      "findings": 94,
+      "onMarked": 2,
+      "caught": 1
+    }
+  ],
+  "found": {
+    "adminSection": [],
+    "changeProduct": [],
+    "forgedReview": [
+      "codeql"
+    ],
+    "passkeyCredentialOverwrite": [],
+    "web3Sandbox": [],
+    "resetPasswordMorty": [],
+    "passkeySignature": [],
+    "resetPasswordBender": [],
+    "resetPasswordBjoern": [],
+    "resetPasswordBjoernOwasp": [],
+    "resetPasswordJim": [],
+    "weakPassword": [],
+    "nftMint": [],
+    "registerAdmin": [
+      "bearer"
+    ],
+    "chatbotGreedyInjection": [],
+    "chatbotPromptInjection": [],
+    "dbSchema": [
+      "semgrep",
+      "codeql",
+      "bearer"
+    ],
+    "loginAdmin": [
+      "semgrep",
+      "codeql",
+      "bearer"
+    ],
+    "noSqlReviews": [
+      "codeql"
+    ],
+    "scoreBoard": [],
+    "web3Wallet": [],
+    "accessLogDisclosure": [
+      "semgrep",
+      "codeql",
+      "bearer"
+    ],
+    "exposedMetrics": [],
+    "tokenSale": [],
+    "directoryListing": [
+      "semgrep",
+      "codeql",
+      "bearer"
+    ],
+    "iacLeakedKey": [
+      "trivy"
+    ],
+    "nftUnlock": [],
+    "resetPasswordUvogin": [],
+    "redirect": [
+      "codeql"
+    ],
+    "redirectCryptoCurrency": [],
+    "vulnerableDockerImage": [],
+    "localXss": [],
+    "restfulXss": []
+  },
+  "coverage": [
+    {
+      "atLeast": 1,
+      "flaws": 9
+    },
+    {
+      "atLeast": 2,
+      "flaws": 4
+    },
+    {
+      "atLeast": 3,
+      "flaws": 4
+    },
+    {
+      "atLeast": 4,
+      "flaws": 0
+    }
+  ]
+}
