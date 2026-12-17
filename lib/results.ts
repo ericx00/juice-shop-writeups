@@ -79,3 +79,10 @@ export function categorySlug(c: string): string {
 export function safeUrl(u: string | null): string | null {
   return u && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : null
 }
+
+/** Tools print their version in different shapes ("Version: 0.77.0", "bearer version 2.1.3, build …"); show just the number. */
+export function shortVersion(v: string | undefined): string {
+  if (!v) return ''
+  const m = v.match(/\d+\.\d+(?:\.\d+)?/)
+  return m ? m[0] : v.slice(0, 20)
+}

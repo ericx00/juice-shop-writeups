@@ -9,6 +9,7 @@ import {
   okTools,
   results,
   safeUrl,
+  shortVersion,
   title,
   toolName,
   truth,
@@ -112,7 +113,7 @@ function ToolTable({ r, total }: { r: ReadyResults; total: number }) {
                 <tr key={t.id}>
                   <th scope="row">
                     {t.name}
-                    <span className="small muted"> {t.version}</span>
+                    <span className="small muted"> {shortVersion(t.version)}</span>
                   </th>
                   {t.status === 'ok' ? (
                     <>
