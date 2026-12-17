@@ -169,5 +169,6 @@ jobs:
             echo "Nothing changed."
           else
             git commit -m "Update Juice Shop scan results"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git push
           fi
